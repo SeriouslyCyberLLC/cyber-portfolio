@@ -2,7 +2,7 @@
 
 **Status:** Production, continuous operation. Built September 2025 to January 2026, run and
 measured daily since. The tables below were read from the running cluster and services on
-**<!--f:asof-->2026-11-29<!--/f-->**. Scale and throughput move daily, so they are readings with a date on them,
+**<!--f:asof-->2026-11-30<!--/f-->**. Scale and throughput move daily, so they are readings with a date on them,
 not properties; the screenshot further down carries its own, earlier date for the same
 reason.
 
@@ -38,10 +38,10 @@ worth exactly as much as the rest of this page makes it worth.
 
 | | documents | storage | indices | share |
 |---|---|---|---|---|
-| Endpoint telemetry (Elastic Defend) | **<!--f:endpoint_docs-->0.16B<!--/f-->** | <!--f:endpoint_tb-->0.05<!--/f--> TB | <!--f:endpoint_indices-->54<!--/f--> | **<!--f:endpoint_share-->6.2<!--/f-->%** |
-| Network telemetry (Suricata + Zeek) | <!--f:sensor_docs-->1.77B<!--/f--> | <!--f:sensor_tb-->0.51<!--/f--> TB | <!--f:sensor_indices-->16<!--/f--> | <!--f:sensor_share-->69.4<!--/f-->% |
-| Everything else | <!--f:other_docs-->0.62B<!--/f--> | <!--f:other_tb-->0.13<!--/f--> TB | <!--f:other_indices-->419<!--/f--> | <!--f:other_share-->24.4<!--/f-->% |
-| **Cluster total** | **<!--f:cluster_docs-->2.55B<!--/f-->** | **<!--f:cluster_tb-->0.69<!--/f--> TB** | <!--f:cluster_indices-->489<!--/f--> | |
+| Endpoint telemetry (Elastic Defend) | **<!--f:endpoint_docs-->0.12B<!--/f-->** | <!--f:endpoint_tb-->0.04<!--/f--> TB | <!--f:endpoint_indices-->52<!--/f--> | **<!--f:endpoint_share-->4.9<!--/f-->%** |
+| Network telemetry (Suricata + Zeek) | <!--f:sensor_docs-->1.77B<!--/f--> | <!--f:sensor_tb-->0.51<!--/f--> TB | <!--f:sensor_indices-->16<!--/f--> | <!--f:sensor_share-->70.1<!--/f-->% |
+| Everything else | <!--f:other_docs-->0.63B<!--/f--> | <!--f:other_tb-->0.13<!--/f--> TB | <!--f:other_indices-->451<!--/f--> | <!--f:other_share-->25.0<!--/f-->% |
+| **Cluster total** | **<!--f:cluster_docs-->2.52B<!--/f-->** | **<!--f:cluster_tb-->0.68<!--/f--> TB** | <!--f:cluster_indices-->519<!--/f--> | |
 
 Daily throughput, seven-day average:
 
