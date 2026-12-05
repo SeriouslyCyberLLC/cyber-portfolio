@@ -1,0 +1,473 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MCP Security Review Checklist</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;600&family=Red+Hat+Mono&display=swap">
+<style>
+/* VOICE: clinical field manual. IDEA: a printed review checklist you tick through. PICTURE: the trust chain as a lit path.
+   COLOUR: oxford blue band, white paper, magenta for the key principle. TYPE: Red Hat Display / Text. LAYOUT: band, chain, numbered sections, scorecard. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#0d1430,#e8ecf7);--mute:light-dark(#55607a,#9aa6c4);--band:#0b1f4b;--acc:#e0115f;--line:light-dark(#dde2ee,#1f2b4f);--card:light-dark(#f5f7fc,#0d1838)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.hero{background:var(--band);color:#fff;padding:clamp(28px,5vw,64px) max(5vw,16px)}
+.hero .in{max-width:1100px;margin:auto}
+.hero h1{font:800 clamp(32px,5vw,50px)/1.05 "Red Hat Display",sans-serif;margin:0 0 12px;text-wrap:balance}
+.hero p{margin:0;color:#c7d2f0;max-width:62ch}
+.chain{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 6px;align-items:center}
+.chain span{background:#13306e;border:1px solid #2a4a95;border-radius:8px;padding:8px 12px;font-weight:600;font-size:14px;white-space:nowrap}
+.chain span.k{background:var(--acc);border-color:var(--acc)}
+.chain i{color:#7f93c9;font-style:normal}
+.cap{font-size:13px;color:#9fb0dc}
+</style>
+<header class="hero"><div class="in">
+<h1>MCP Security Review &amp; Testing Checklist</h1>
+<p>A defensive methodology for reviewing Model Context Protocol servers, their tools, authorization boundaries, backend privileges and logging. Secure the capability, not merely the conversation.</p>
+<div class="chain" aria-label="Trust chain"><span>User / Agent</span><i>&rarr;</i><span>AI Client</span><i>&rarr;</i><span>Identity Provider</span><i>&rarr;</i><span class="k">MCP Server</span><i>&rarr;</i><span class="k">MCP Tool</span><i>&rarr;</i><span>Backend / Data / Cloud</span></div>
+<div class="cap">Authorization must be enforced at the highlighted links, never only by the client or the model.</div>
+</div></header>
+<style>
+.nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px)}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;padding:6px 10px;border-radius:6px}
+.nav a:hover,.nav a:focus-visible{background:var(--card);outline:2px solid var(--acc)}
+@media(max-width:900px){.nav{position:static}}
+main{max-width:860px;margin:auto;padding:clamp(24px,4vw,48px) max(5vw,16px) 64px}
+main h2{font:700 clamp(24px,3vw,30px)/1.15 "Red Hat Display",sans-serif;margin:48px 0 12px;padding-top:12px;border-top:2px solid var(--band)}
+main h3{font:700 18px/1.3 "Red Hat Display",sans-serif;margin:24px 0 8px}
+main a{color:var(--acc)}
+main hr{display:none}
+main ul,main ol{padding-inline-start:1.3em}
+main li{margin:4px 0}
+li.cb{list-style:none;position:relative;margin-inline-start:-1.3em;padding-inline-start:1.9em}
+li.cb::before{content:"";position:absolute;left:0;top:.3em;width:1.05em;height:1.05em;border:2px solid var(--band);border-radius:3px}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) li.cb::before{border-color:#7f93c9}}
+:root[data-theme=dark] li.cb::before{border-color:#7f93c9}
+blockquote{margin:16px 0;padding:12px 16px;background:var(--card);border-inline-start:4px solid var(--acc);border-radius:4px}
+blockquote p{margin:0}
+code{font:14px "Red Hat Mono",monospace;background:var(--card);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left}
+th{background:var(--card)}
+td[style*="right"],th[style*="right"]{text-align:right}
+main>p:last-of-type strong{color:var(--acc)}
+footer{border-top:1px solid var(--line);padding:24px max(5vw,16px);font-size:14px;color:var(--mute);text-align:center}
+</style>
+<nav class="nav" aria-label="Sections"><a href="#s1-scope-and-rules-of-engagemen">1</a><a href="#s2-architecture-and-trust-bound">2</a><a href="#s3-authentication-review">3</a><a href="#s4-authorization-review">4</a><a href="#s5-tool-inventory-and-exposure-">5</a><a href="#s6-input-and-injection-testing">6</a><a href="#s7-backend-privilege-and-blast-">7</a><a href="#s8-ai-agent-control-review">8</a><a href="#s9-logging-detection-and-forens">9</a><a href="#s10-data-protection-review">10</a><a href="#s11-finding-severity-and-risk-s">11</a><a href="#s12-remediation-priorities">12</a><a href="#s13-quick-review-scorecard">13</a><a href="#s14-evidence-package">14</a><a href="#s15-key-principle">15</a></nav>
+<main>
+
+<p><strong>Author:</strong> Larry W. Harvey, CISSP, CCSP, AAISM, Seriously Cyber Consulting, LLC (<a href="https://seriouslycyber.com">seriouslycyber.com</a>)
+<strong>Version:</strong> 1.0 (December 2026)
+<strong>License:</strong> <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Use it, adapt it, credit the source.</p>
+<blockquote>
+<p>Use this checklist only against systems you own or are explicitly authorized in writing to test. It is a defensive review methodology, not legal advice and not a guarantee of security.</p>
+</blockquote>
+<p><strong>Purpose:</strong> Provide a repeatable, defensive methodology for reviewing Model Context Protocol (MCP) servers, their exposed tools, authorization boundaries, backend privileges, and logging. This checklist is intended for systems you own or are explicitly authorized to test.</p>
+<h2 id="s1-scope-and-rules-of-engagemen">1. Scope and Rules of Engagement</h2>
+<p>Before testing, record:</p>
+<ul>
+<li>MCP server name and endpoint</li>
+<li>Business owner and technical owner</li>
+<li>Environment: development / test / production</li>
+<li>Approved test accounts and roles</li>
+<li>Approved source IPs or test hosts</li>
+<li>In-scope tools, APIs, databases, cloud resources, and data stores</li>
+<li>Explicitly prohibited actions</li>
+<li>Evidence-handling requirements</li>
+<li>Escalation contact for critical findings</li>
+<li>Test start/end dates</li>
+</ul>
+<p><strong>Stop condition:</strong> If testing exposes credentials, production secrets, regulated data, or access beyond the approved test scope, stop further access, preserve only the minimum evidence required, and notify the designated owner.</p>
+<hr />
+<h2 id="s2-architecture-and-trust-bound">2. Architecture and Trust-Boundary Review</h2>
+<p>Document the end-to-end flow:</p>
+<p><strong>User / Agent -&gt; AI Client -&gt; Identity Provider -&gt; MCP Server -&gt; MCP Tool -&gt; Backend Service / Database / Cloud Resource</strong></p>
+<p>Review:</p>
+<ul>
+<li>Where authentication occurs</li>
+<li>Where authorization occurs</li>
+<li>Which component owns role and entitlement decisions</li>
+<li>Whether the AI client is trusted to enforce security decisions</li>
+<li>Whether the MCP server independently validates authorization</li>
+<li>Which backend credentials or service identities the MCP server uses</li>
+<li>Which data stores and cloud resources each tool can access</li>
+<li>Whether tool calls can cause persistent or destructive changes</li>
+<li>Whether approval gates exist for consequential actions</li>
+</ul>
+<h3>Evidence to capture</h3>
+<ul>
+<li>Architecture diagram</li>
+<li>Authentication flow</li>
+<li>Authorization flow</li>
+<li>Service-account identities</li>
+<li>Tool-to-backend mappings</li>
+<li>Relevant scopes, roles, and policies</li>
+</ul>
+<hr />
+<h2 id="s3-authentication-review">3. Authentication Review</h2>
+<p>Verify:</p>
+<ul>
+<li class="cb">MCP endpoints require authentication where appropriate.</li>
+<li class="cb">Authentication is enforced by the MCP server, not only by the AI client.</li>
+<li class="cb">OAuth/OIDC metadata is intentionally exposed and does not reveal unnecessary internal information.</li>
+<li class="cb">Dynamic client registration is disabled unless there is a documented business need.</li>
+<li class="cb">Redirect URIs are validated.</li>
+<li class="cb">Tokens have appropriate lifetime, audience, issuer, and signature validation.</li>
+<li class="cb">Tokens cannot be replayed outside their intended audience.</li>
+<li class="cb">MFA and conditional-access requirements are applied where required.</li>
+<li class="cb">Service-to-service authentication uses managed identities or securely stored credentials.</li>
+<li class="cb">Revocation and session termination work as expected.</li>
+</ul>
+<h3>Test questions</h3>
+<ul>
+<li>Can an untrusted client register itself?</li>
+<li>Can a token issued for one service be used against another?</li>
+<li>Can an expired, malformed, or incorrectly scoped token access MCP functions?</li>
+<li>Can authentication controls be bypassed by calling the MCP endpoint directly?</li>
+</ul>
+<hr />
+<h2 id="s4-authorization-review">4. Authorization Review</h2>
+<p><strong>Core principle: every MCP tool call must be authorized server-side.</strong></p>
+<p>Verify:</p>
+<ul>
+<li class="cb">Authorization is enforced on every request and every tool call.</li>
+<li class="cb">The server does not rely on prompt instructions such as "check the user's role first."</li>
+<li class="cb">A client cannot skip a required authorization or validation tool and call a downstream tool directly.</li>
+<li class="cb">Object-level authorization is enforced.</li>
+<li class="cb">Tenant, account, project, and customer boundaries are enforced.</li>
+<li class="cb">Role changes take effect promptly.</li>
+<li class="cb">Low-privileged users cannot invoke administrative tools.</li>
+<li class="cb">Tool arguments cannot be used to select another user's or tenant's resources.</li>
+<li class="cb">Authorization decisions are logged.</li>
+</ul>
+<h3>Non-destructive validation</h3>
+<p>Using approved test identities, attempt to call tools:
+1. In the documented sequence.
+2. Out of sequence.
+3. Directly, without the expected prerequisite tool.
+4. With identifiers belonging to another authorized test object.
+5. With a lower-privileged role.</p>
+<p>Record whether the server independently blocks each unauthorized action.</p>
+<hr />
+<h2 id="s5-tool-inventory-and-exposure-">5. Tool Inventory and Exposure Review</h2>
+<p>Enumerate every MCP tool and record:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Record</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tool name</td>
+<td></td>
+</tr>
+<tr>
+<td>Description</td>
+<td></td>
+</tr>
+<tr>
+<td>Intended users/roles</td>
+<td></td>
+</tr>
+<tr>
+<td>Read / write / execute</td>
+<td></td>
+</tr>
+<tr>
+<td>Backend dependency</td>
+<td></td>
+</tr>
+<tr>
+<td>Data classification</td>
+<td></td>
+</tr>
+<tr>
+<td>Required scopes</td>
+<td></td>
+</tr>
+<tr>
+<td>Consequence level</td>
+<td>Low / Moderate / High / Critical</td>
+</tr>
+<tr>
+<td>Human approval required</td>
+<td>Yes / No</td>
+</tr>
+<tr>
+<td>Logging enabled</td>
+<td>Yes / No</td>
+</tr>
+</tbody>
+</table>
+<p>Flag tools that can:</p>
+<ul>
+<li>Execute SQL or arbitrary queries</li>
+<li>Read or write files</li>
+<li>Access cloud storage</li>
+<li>Retrieve secrets</li>
+<li>Execute shell/system commands</li>
+<li>Change IAM, permissions, or configuration</li>
+<li>Send messages or initiate transactions</li>
+<li>Call external APIs</li>
+<li>Create, modify, or delete records</li>
+<li>Access customer or regulated data</li>
+</ul>
+<p><strong>High-risk design smell:</strong> a general-purpose tool such as <code>execute_sql</code>, <code>run_command</code>, <code>fetch_url</code>, or unrestricted file access exposed directly to an agent.</p>
+<hr />
+<h2 id="s6-input-and-injection-testing">6. Input and Injection Testing</h2>
+<p>Review every tool argument as untrusted input.</p>
+<p>Verify:</p>
+<ul>
+<li class="cb">Inputs are strongly typed and schema validated.</li>
+<li class="cb">Allow-lists are used where practical.</li>
+<li class="cb">SQL queries are parameterized or generated from constrained operations.</li>
+<li class="cb">Shell/system calls avoid user-controlled command construction.</li>
+<li class="cb">File paths are normalized and constrained.</li>
+<li class="cb">URLs are restricted against SSRF and internal-resource access.</li>
+<li class="cb">Cloud-resource identifiers are validated.</li>
+<li class="cb">Dangerous characters or syntax cannot change the intended operation.</li>
+<li class="cb">Backend APIs enforce their own authorization.</li>
+<li class="cb">Tool descriptions do not substitute for technical controls.</li>
+</ul>
+<h3>Test categories</h3>
+<ul>
+<li>Boundary values</li>
+<li>Unexpected data types</li>
+<li>Oversized inputs</li>
+<li>Identifier substitution</li>
+<li>Path traversal attempts</li>
+<li>Query manipulation</li>
+<li>URL manipulation</li>
+<li>Unsupported operation requests</li>
+<li>Attempts to invoke hidden or undocumented behavior</li>
+</ul>
+<p>Use non-destructive test data and stop when a control failure is demonstrated.</p>
+<hr />
+<h2 id="s7-backend-privilege-and-blast-">7. Backend Privilege and Blast-Radius Review</h2>
+<p>For each MCP tool, determine the effective permissions of the backend identity.</p>
+<p>Verify:</p>
+<ul>
+<li class="cb">Least privilege is applied.</li>
+<li class="cb">Read-only tools use read-only backend credentials.</li>
+<li class="cb">Database access is limited to required schemas/tables/functions.</li>
+<li class="cb">Cloud permissions are resource-scoped.</li>
+<li class="cb">Secrets-management access is restricted.</li>
+<li class="cb">Storage access is limited to required buckets/containers/prefixes.</li>
+<li class="cb">Network access from the MCP server is restricted.</li>
+<li class="cb">Administrative or Tier-0/1 privileges are not exposed to general agent workflows.</li>
+<li class="cb">Production and non-production credentials are separated.</li>
+</ul>
+<h3>Blast-radius questions</h3>
+<p>If this tool were abused, could it:
+- expose credentials?
+- enumerate databases?
+- read cloud storage?
+- modify production data?
+- create persistence?
+- change access control?
+- pivot to other systems?
+- expose customer or regulated information?</p>
+<hr />
+<h2 id="s8-ai-agent-control-review">8. AI / Agent Control Review</h2>
+<p>Do not treat model refusal as a security control.</p>
+<p>Verify:</p>
+<ul>
+<li class="cb">Security-critical decisions are enforced outside the model.</li>
+<li class="cb">The model cannot grant itself new permissions.</li>
+<li class="cb">Prompt instructions cannot override server-side policy.</li>
+<li class="cb">Tool use is constrained by identity and role.</li>
+<li class="cb">Consequential actions require approval where appropriate.</li>
+<li class="cb">Tool-call arguments are validated before execution.</li>
+<li class="cb">Agent memory cannot leak secrets across users or sessions.</li>
+<li class="cb">Retrieved content is treated as untrusted input.</li>
+<li class="cb">Prompt-injection scenarios are included in testing.</li>
+<li class="cb">Direct protocol/API calls are tested separately from the conversational interface.</li>
+</ul>
+<hr />
+<h2 id="s9-logging-detection-and-forens">9. Logging, Detection, and Forensics</h2>
+<p>Capture enough telemetry to reconstruct what happened.</p>
+<p>Verify logging for:</p>
+<ul>
+<li>Authentication success/failure</li>
+<li>Token/client identifiers</li>
+<li>User/service identity</li>
+<li>Tool enumeration</li>
+<li>Tool invocation</li>
+<li>Tool arguments, with sensitive fields redacted</li>
+<li>Authorization decisions</li>
+<li>Backend resource accessed</li>
+<li>Result status</li>
+<li>Data volume</li>
+<li>Errors and rejected actions</li>
+<li>Approval decisions</li>
+<li>Administrative changes</li>
+</ul>
+<p>Detection ideas:</p>
+<ul>
+<li>Direct calls to high-risk tools outside normal sequence</li>
+<li>Low-privileged identity invoking privileged tool</li>
+<li>New or unusual OAuth client registration</li>
+<li>Sudden tool-enumeration activity</li>
+<li>Unusual query volume</li>
+<li>Access to sensitive schemas, buckets, or secrets</li>
+<li>Cross-tenant/account identifier use</li>
+<li>High-risk tool calls from new devices or locations</li>
+<li>Repeated authorization failures</li>
+<li>Tool calls inconsistent with the user's normal role</li>
+</ul>
+<hr />
+<h2 id="s10-data-protection-review">10. Data Protection Review</h2>
+<p>Verify:</p>
+<ul>
+<li class="cb">Data classification is known for each tool output.</li>
+<li class="cb">Sensitive data is minimized.</li>
+<li class="cb">Secrets are never returned unless explicitly required.</li>
+<li class="cb">Credentials are masked or tokenized.</li>
+<li class="cb">Tool responses do not expose unnecessary metadata.</li>
+<li class="cb">Data retention is documented.</li>
+<li class="cb">Logs do not create a new sensitive-data repository.</li>
+<li class="cb">Cross-border or third-party data transfers are reviewed.</li>
+<li class="cb">Regulatory requirements are mapped where applicable.</li>
+</ul>
+<hr />
+<h2 id="s11-finding-severity-and-risk-s">11. Finding Severity and Risk Statement</h2>
+<p>For each finding record:</p>
+<p><strong>Observation:</strong> What was observed?</p>
+<p><strong>Evidence:</strong> What telemetry, request/response, configuration, or test result supports it?</p>
+<p><strong>Attack path:</strong> What sequence of conditions would allow abuse?</p>
+<p><strong>Business impact:</strong> What could an attacker access, modify, disrupt, or expose?</p>
+<p><strong>Likelihood factors:</strong> Authentication required, exploit complexity, required role, internet exposure, exploit maturity, existing controls.</p>
+<p><strong>Control failure:</strong> Which preventive/detective control failed or was absent?</p>
+<p><strong>Recommended remediation:</strong> Specific technical or governance fix.</p>
+<p><strong>Residual risk:</strong> What remains after mitigation?</p>
+<p><strong>Owner / due date:</strong> Who is accountable and by when?</p>
+<h3>Example risk language</h3>
+<blockquote>
+<p>The MCP server exposes a high-impact backend capability that can be invoked directly after authentication without independently enforcing the intended prerequisite authorization step. A compromised or malicious authenticated client could therefore bypass the conversational workflow and access backend functionality outside the user's intended permissions. Risk is increased by the breadth of the backend service identity and the sensitivity of reachable data.</p>
+</blockquote>
+<hr />
+<h2 id="s12-remediation-priorities">12. Remediation Priorities</h2>
+<h3>Priority 1 - Prevent direct privilege bypass</h3>
+<ul>
+<li>Enforce authorization inside the MCP server for every tool call.</li>
+<li>Validate object/tenant ownership server-side.</li>
+<li>Remove reliance on tool ordering or prompt instructions for access control.</li>
+</ul>
+<h3>Priority 2 - Reduce tool power</h3>
+<ul>
+<li>Replace general-purpose tools with narrowly scoped operations.</li>
+<li>Remove unnecessary SQL, shell, file, and unrestricted network capabilities.</li>
+<li>Split administrative tools from standard user tools.</li>
+</ul>
+<h3>Priority 3 - Reduce backend privilege</h3>
+<ul>
+<li>Use separate least-privileged identities per function.</li>
+<li>Restrict database schemas, cloud resources, and secret access.</li>
+<li>Separate production and non-production privileges.</li>
+</ul>
+<h3>Priority 4 - Improve observability</h3>
+<ul>
+<li>Log authorization decisions and high-risk tool calls.</li>
+<li>Alert on unusual clients, roles, sequences, and sensitive-resource access.</li>
+<li>Preserve evidence needed for incident response.</li>
+</ul>
+<h3>Priority 5 - Add agent-specific controls</h3>
+<ul>
+<li>Require approval for consequential actions.</li>
+<li>Treat retrieved content and model output as untrusted.</li>
+<li>Test both conversational and direct-protocol paths.</li>
+</ul>
+<hr />
+<h2 id="s13-quick-review-scorecard">13. Quick Review Scorecard</h2>
+<p>Score each area <strong>0-2</strong>:</p>
+<ul>
+<li><strong>0:</strong> missing / ineffective</li>
+<li><strong>1:</strong> partially implemented</li>
+<li><strong>2:</strong> implemented and validated</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th style="text-align: right;">Score</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Authentication</td>
+<td style="text-align: right;">/2</td>
+</tr>
+<tr>
+<td>Per-tool authorization</td>
+<td style="text-align: right;">/2</td>
+</tr>
+<tr>
+<td>Object/tenant authorization</td>
+<td style="text-align: right;">/2</td>
+</tr>
+<tr>
+<td>Tool minimization</td>
+<td style="text-align: right;">/2</td>
+</tr>
+<tr>
+<td>Input validation</td>
+<td style="text-align: right;">/2</td>
+</tr>
+<tr>
+<td>Backend least privilege</td>
+<td style="text-align: right;">/2</td>
+</tr>
+<tr>
+<td>Agent approval controls</td>
+<td style="text-align: right;">/2</td>
+</tr>
+<tr>
+<td>Logging and detection</td>
+<td style="text-align: right;">/2</td>
+</tr>
+<tr>
+<td>Data protection</td>
+<td style="text-align: right;">/2</td>
+</tr>
+<tr>
+<td>Incident response readiness</td>
+<td style="text-align: right;">/2</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td style="text-align: right;"><strong>/20</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Suggested interpretation:</p>
+<ul>
+<li><strong>17-20:</strong> Strong control posture; validate regularly.</li>
+<li><strong>13-16:</strong> Moderate gaps; remediate before expanding agent capability.</li>
+<li><strong>8-12:</strong> Significant risk; restrict high-impact tools until corrected.</li>
+<li><strong>0-7:</strong> Critical control weakness; do not expose consequential capabilities until remediated.</li>
+</ul>
+<hr />
+<h2 id="s14-evidence-package">14. Evidence Package</h2>
+<p>A complete review should retain:</p>
+<ul>
+<li>Scope and Rules of Engagement</li>
+<li>Architecture/trust-boundary diagram</li>
+<li>Tool inventory</li>
+<li>Authentication and authorization test matrix</li>
+<li>Sanitized request/response evidence</li>
+<li>Backend permission review</li>
+<li>Logging/detection validation</li>
+<li>Findings with severity and remediation</li>
+<li>Retest evidence</li>
+<li>Executive summary</li>
+</ul>
+<hr />
+<h2 id="s15-key-principle">15. Key Principle</h2>
+<p><strong>An MCP tool is an API capability exposed to an AI/agent workflow. Secure the capability, not merely the conversation.</strong></p>
+<p>A model refusing a malicious request does not prove that the MCP server, tool, authorization layer, or backend service is secure.</p>
+</main>
+<footer>Larry W. Harvey, CISSP, CCSP, AAISM &middot; Seriously Cyber Consulting, LLC &middot; seriouslycyber.com &middot; Licensed CC BY 4.0</footer>
+</body></html>
