@@ -85,12 +85,16 @@ const cluster = {
   bytes: clusterStats.indices.store.size_in_bytes,
   indices: clusterStats.indices.count,
 };
-const endpoint = await catTotals('*logs-endpoint*');
+// No endpoint row since 2026-12-19: Elastic Defend was replaced by CrowdStrike
+// Falcon in November 2026, Falcon does not report into this cluster, and the
+// residual logs-endpoint indices age out under 30-day ILM (they failed the
+// endpoint floors from 12-01 and would make catTotals throw once all are gone).
+// Until then they are counted in `other`.
 const sensor = await catTotals(SENSOR);
 const other = {
-  docs: cluster.docs - endpoint.docs - sensor.docs,
-  bytes: cluster.bytes - endpoint.bytes - sensor.bytes,
-  indices: cluster.indices - endpoint.indices - sensor.indices,
+  docs: cluster.docs - sensor.docs,
+  bytes: cluster.bytes - sensor.bytes,
+  indices: cluster.indices - sensor.indices,
 };
 
 const ruleTotals = await promRuleTotals();
@@ -114,10 +118,6 @@ const METRICS = {
   cluster_tb: { value: tb(cluster.bytes), ok: cluster.bytes > 1e11 },
   cluster_indices: { value: fmt(cluster.indices), ok: cluster.indices > 10 },
 
-  endpoint_docs: { value: billions(endpoint.docs), ok: endpoint.docs > 1e8 },
-  endpoint_tb: { value: tb(endpoint.bytes), ok: endpoint.bytes > 1e10 },
-  endpoint_indices: { value: fmt(endpoint.indices), ok: endpoint.indices > 0 },
-  endpoint_share: { value: pct(endpoint.docs, cluster.docs), ok: endpoint.docs > 0 },
 
   sensor_docs: { value: billions(sensor.docs), ok: sensor.docs > 1e6 },
   sensor_tb: { value: tb(sensor.bytes), ok: sensor.bytes > 1e9 },
