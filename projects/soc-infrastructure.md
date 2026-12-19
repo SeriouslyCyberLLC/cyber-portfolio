@@ -2,7 +2,7 @@
 
 **Status:** Production, continuous operation. Built September 2025 to January 2026, run and
 measured daily since. The tables below were read from the running cluster and services on
-**<!--f:asof-->2026-11-30<!--/f-->**. Scale and throughput move daily, so they are readings with a date on them,
+**<!--f:asof-->2026-12-19<!--/f-->**. Scale and throughput move daily, so they are readings with a date on them,
 not properties; the screenshot further down carries its own, earlier date for the same
 reason.
 
@@ -28,7 +28,7 @@ broken, or retired on the evidence.
 | 3 | Threat intelligence | VirusTotal, AbuseIPDB, OTX, abuse.ch feeds, MISP, a custom aggregator | [Threat intel integration](threat-intelligence-integration.md) |
 | 4 | LLM triage | Local models over collected endpoint evidence, with a deterministic severity floor | [AI-enhanced analysis](ai-enhanced-security-analysis.md) · [red-team bench](ai-redteam-bench.md) |
 | 5 | Endpoint | Velociraptor 0.75.1 for on-demand forensics; CrowdStrike Falcon EDR on every host (replaced Elastic Defend, November 2026) | this page |
-| 6 | Assurance | Prometheus, Alertmanager, <!--f:rules_total-->103<!--/f--> alert rules across <!--f:rule_files-->21<!--/f--> files, freshness and integrity probes | [Assurance audit](assurance-audit.md) · [hardening](hardening-telemetry.md) · [integrity & malware](integrity-and-malware-scanning.md) · [off-site backup](off-site-backup.md) |
+| 6 | Assurance | Prometheus, Alertmanager, <!--f:rules_total-->109<!--/f--> alert rules across <!--f:rule_files-->23<!--/f--> files, freshness and integrity probes | [Assurance audit](assurance-audit.md) · [hardening](hardening-telemetry.md) · [integrity & malware](integrity-and-malware-scanning.md) · [off-site backup](off-site-backup.md) |
 
 All nine core services (search, dashboards, ingest, IDS, EDR server, endpoint agent, the
 LLM runtime, metrics and dashboards) were `active` when this was written. That sentence is
@@ -38,9 +38,9 @@ worth exactly as much as the rest of this page makes it worth.
 
 | | documents | storage | indices | share |
 |---|---|---|---|---|
-| Network telemetry (Suricata + Zeek) | <!--f:sensor_docs-->1.77B<!--/f--> | <!--f:sensor_tb-->0.51<!--/f--> TB | <!--f:sensor_indices-->16<!--/f--> | <!--f:sensor_share-->70.1<!--/f-->% |
-| Everything else | <!--f:other_docs-->0.63B<!--/f--> | <!--f:other_tb-->0.13<!--/f--> TB | <!--f:other_indices-->451<!--/f--> | <!--f:other_share-->25.0<!--/f-->% |
-| **Cluster total** | **<!--f:cluster_docs-->2.52B<!--/f-->** | **<!--f:cluster_tb-->0.68<!--/f--> TB** | <!--f:cluster_indices-->519<!--/f--> | |
+| Network telemetry (Suricata + Zeek) | <!--f:sensor_docs-->1.67B<!--/f--> | <!--f:sensor_tb-->0.47<!--/f--> TB | <!--f:sensor_indices-->15<!--/f--> | <!--f:sensor_share-->72.6<!--/f-->% |
+| Everything else | <!--f:other_docs-->0.63B<!--/f--> | <!--f:other_tb-->0.13<!--/f--> TB | <!--f:other_indices-->481<!--/f--> | <!--f:other_share-->27.4<!--/f-->% |
+| **Cluster total** | **<!--f:cluster_docs-->2.30B<!--/f-->** | **<!--f:cluster_tb-->0.59<!--/f--> TB** | <!--f:cluster_indices-->496<!--/f--> | |
 
 **Endpoint telemetry no longer lands in this cluster.** In November 2026 Elastic Defend was
 replaced by CrowdStrike Falcon on every host. Falcon reports to its own cloud console, not to
