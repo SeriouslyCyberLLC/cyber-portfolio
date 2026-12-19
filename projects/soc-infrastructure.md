@@ -48,46 +48,53 @@ this cluster; Elastic Agent stays on each host for logs and metrics. The remaini
 indices are ageing out under their 30-day retention and are counted in "Everything else"
 until they go.
 
-Daily throughput, seven-day average:
+Daily throughput, seven-day average to 19 December 2026. These are a dated hand reading,
+not refreshed by the daily job:
 
 | source | per day |
 |---|---|
-| Elastic Defend across three endpoints | **54,486,560** |
-| Suricata + Zeek | **12,646,447** |
+| Suricata | **16,340,780** |
+| Zeek | **571,019** |
+| Velociraptor collections | 439 |
 
-Last 24 hours by source: Zeek 13,981,373, Suricata 5,889,890, Velociraptor collections 439.
-Per endpoint over the same window: SOC server 47.9M, second Linux host 4.4M, Windows laptop
-274K.
+**Read the IDS figure against the seven-day average, not on its own.** Over the last month
+it ran between roughly 0.5M and 14M a day, with one day at 38.6M. Earlier swings of this
+shape were traced to QUIC decoder traffic from one talkative host, which is why the volume
+floor for that source was recalibrated onto session records only. A single day's count from
+either source is close to meaningless here; the [assurance audit](assurance-audit.md) has
+the calibration.
 
-**Read the IDS figure against the seven-day average, not on its own.** It swings between
-roughly 0.6M and 13.6M a day depending on how much QUIC decoder traffic one talkative host
-is generating, which is exactly why the volume floor for that source was recalibrated onto
-session records only. A single day's count from either source is close to meaningless here;
-the [assurance audit](assurance-audit.md) has the calibration.
+### Quote the share, not the total
 
-### Quote the 12%, not the 8.7 billion
+The cluster total is the least useful number on this page. It held 8.7 billion documents
+earlier this year and holds <!--f:cluster_docs-->2.30B<!--/f--> now, and almost none of that
+change is security data: it is endpoint file events leaving, first when their retention was
+cut to 30 days and then when Elastic Defend was retired. **Network telemetry (every Suricata
+alert and every Zeek connection, flow and DNS record, the SOC data proper) is now
+<!--f:sensor_share-->72.6<!--/f-->% of documents**, up from about 12% of storage when endpoint
+events dominated.
 
-The cluster total is the least useful number on this page. **Network telemetry (every
-Suricata alert and every Zeek connection, flow and DNS record, the SOC data proper) is
-11.7% of storage.** The rest is endpoint event volume, dominated by file events.
-
-Saying "8.7 billion documents" in an interview would be true and would misrepresent the
-system. The honest framing is that endpoint retention is the single biggest lever on
-cluster size, and that deciding how far back file events must be queryable is a retention
-decision, not a disk-space one.
+The lesson from that period still holds. Retention was the single biggest lever on cluster
+size, and how far back an event must be queryable is a retention decision, not a disk-space
+one. Quoting the big total in an interview would have been true and would have misrepresented
+the system.
 
 ### The constraint, and why it is not CPU
 
 Index data lives on a RAID1 pair of **spinning disks**. Measured on bulk work: **~6,300
 documents per second, unimproved by parallelism**, the array, not the 24-core CPU or the
-128 GB of RAM. It is also why a reboot costs one to two hours of shard recovery.
+128 GB of RAM. It is also why the cluster stays red for about 45 minutes after a reboot
+while primary shards load from the array.
 
-The NVMe has room only if endpoint retention is cut first, which turns the migration into
-the retention question above rather than a hardware purchase.
+Moving the index to the NVMe was planned and then put on hold. With retention cut, the data
+would now fit, but it would share a disk with the operating system: one failure for both.
+The cluster was tuned for spinning disks instead in October 2026, and if that stops being
+enough, the next step is a dedicated SSD pair, not the OS disk.
 
-**The cluster is yellow, deliberately.** 627 active shards, 192 unassigned, replicas that
-a single node can never place. A yellow single-node cluster is expected; treating it as a
-fault would be misreading the health colour.
+**The cluster is green, and green is the normal state.** A single node can never place a
+replica, so since October 2026 every index runs with zero replicas: 496 active shards, none
+unassigned, on 19 December. Yellow now means something has brought replicas back, and it
+pages after 30 minutes.
 
 ## What the assurance layer is for
 
