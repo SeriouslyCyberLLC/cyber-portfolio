@@ -2,7 +2,7 @@
 
 **Status:** Production, continuous operation. Built September 2025 to January 2026, run and
 measured daily since. The tables below were read from the running cluster and services on
-**<!--f:asof-->2026-12-19<!--/f-->**. Scale and throughput move daily, so they are readings with a date on them,
+**<!--f:asof-->2026-12-20<!--/f-->**. Scale and throughput move daily, so they are readings with a date on them,
 not properties; the screenshot further down carries its own, earlier date for the same
 reason.
 
@@ -38,9 +38,9 @@ worth exactly as much as the rest of this page makes it worth.
 
 | | documents | storage | indices | share |
 |---|---|---|---|---|
-| Network telemetry (Suricata + Zeek) | <!--f:sensor_docs-->1.67B<!--/f--> | <!--f:sensor_tb-->0.47<!--/f--> TB | <!--f:sensor_indices-->15<!--/f--> | <!--f:sensor_share-->72.6<!--/f-->% |
-| Everything else | <!--f:other_docs-->0.63B<!--/f--> | <!--f:other_tb-->0.13<!--/f--> TB | <!--f:other_indices-->481<!--/f--> | <!--f:other_share-->27.4<!--/f-->% |
-| **Cluster total** | **<!--f:cluster_docs-->2.30B<!--/f-->** | **<!--f:cluster_tb-->0.59<!--/f--> TB** | <!--f:cluster_indices-->496<!--/f--> | |
+| Network telemetry (Suricata + Zeek) | <!--f:sensor_docs-->1.67B<!--/f--> | <!--f:sensor_tb-->0.47<!--/f--> TB | <!--f:sensor_indices-->15<!--/f--> | <!--f:sensor_share-->72.4<!--/f-->% |
+| Everything else | <!--f:other_docs-->0.64B<!--/f--> | <!--f:other_tb-->0.13<!--/f--> TB | <!--f:other_indices-->485<!--/f--> | <!--f:other_share-->27.6<!--/f-->% |
+| **Cluster total** | **<!--f:cluster_docs-->2.31B<!--/f-->** | **<!--f:cluster_tb-->0.60<!--/f--> TB** | <!--f:cluster_indices-->500<!--/f--> | |
 
 **Endpoint telemetry no longer lands in this cluster.** In November 2026 Elastic Defend was
 replaced by CrowdStrike Falcon on every host. Falcon reports to its own cloud console, not to
@@ -67,11 +67,11 @@ the calibration.
 ### Quote the share, not the total
 
 The cluster total is the least useful number on this page. It held 8.7 billion documents
-earlier this year and holds <!--f:cluster_docs-->2.30B<!--/f--> now, and almost none of that
+earlier this year and holds <!--f:cluster_docs-->2.31B<!--/f--> now, and almost none of that
 change is security data: it is endpoint file events leaving, first when their retention was
 cut to 30 days and then when Elastic Defend was retired. **Network telemetry (every Suricata
 alert and every Zeek connection, flow and DNS record, the SOC data proper) is now
-<!--f:sensor_share-->72.6<!--/f-->% of documents**, up from about 12% of storage when endpoint
+<!--f:sensor_share-->72.4<!--/f-->% of documents**, up from about 12% of storage when endpoint
 events dominated.
 
 The lesson from that period still holds. Retention was the single biggest lever on cluster
