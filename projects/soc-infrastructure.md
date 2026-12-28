@@ -2,7 +2,7 @@
 
 **Status:** Production, continuous operation. Built September 2025 to January 2026, run and
 measured daily since. The tables below were read from the running cluster and services on
-**<!--f:asof-->2026-12-27<!--/f-->**. Scale and throughput move daily, so they are readings with a date on them,
+**<!--f:asof-->2026-12-28<!--/f-->**. Scale and throughput move daily, so they are readings with a date on them,
 not properties; the screenshot further down carries its own, earlier date for the same
 reason.
 
@@ -28,7 +28,7 @@ broken, or retired on the evidence.
 | 3 | Threat intelligence | VirusTotal, AbuseIPDB, OTX, abuse.ch feeds, MISP, a custom aggregator | [Threat intel integration](threat-intelligence-integration.md) |
 | 4 | LLM triage | Local models over collected endpoint evidence, with a deterministic severity floor | [AI-enhanced analysis](ai-enhanced-security-analysis.md) · [red-team bench](ai-redteam-bench.md) |
 | 5 | Endpoint | Velociraptor 0.75.1 for on-demand forensics; CrowdStrike Falcon EDR on every host (replaced Elastic Defend, November 2026) | this page |
-| 6 | Assurance | Prometheus, Alertmanager, <!--f:rules_total-->109<!--/f--> alert rules across <!--f:rule_files-->23<!--/f--> files, freshness and integrity probes | [Assurance audit](assurance-audit.md) · [hardening](hardening-telemetry.md) · [integrity & malware](integrity-and-malware-scanning.md) · [off-site backup](off-site-backup.md) |
+| 6 | Assurance | Prometheus, Alertmanager, <!--f:rules_total-->111<!--/f--> alert rules across <!--f:rule_files-->23<!--/f--> files, freshness and integrity probes | [Assurance audit](assurance-audit.md) · [hardening](hardening-telemetry.md) · [integrity & malware](integrity-and-malware-scanning.md) · [off-site backup](off-site-backup.md) |
 
 All nine core services (search, dashboards, ingest, IDS, EDR server, endpoint agent, the
 LLM runtime, metrics and dashboards) were `active` when this was written. That sentence is
@@ -38,9 +38,9 @@ worth exactly as much as the rest of this page makes it worth.
 
 | | documents | storage | indices | share |
 |---|---|---|---|---|
-| Network telemetry (Suricata + Zeek) | <!--f:sensor_docs-->1.57B<!--/f--> | <!--f:sensor_tb-->0.44<!--/f--> TB | <!--f:sensor_indices-->14<!--/f--> | <!--f:sensor_share-->71.1<!--/f-->% |
-| Everything else | <!--f:other_docs-->0.64B<!--/f--> | <!--f:other_tb-->0.13<!--/f--> TB | <!--f:other_indices-->497<!--/f--> | <!--f:other_share-->28.9<!--/f-->% |
-| **Cluster total** | **<!--f:cluster_docs-->2.21B<!--/f-->** | **<!--f:cluster_tb-->0.57<!--/f--> TB** | <!--f:cluster_indices-->511<!--/f--> | |
+| Network telemetry (Suricata + Zeek) | <!--f:sensor_docs-->1.46B<!--/f--> | <!--f:sensor_tb-->0.41<!--/f--> TB | <!--f:sensor_indices-->13<!--/f--> | <!--f:sensor_share-->69.2<!--/f-->% |
+| Everything else | <!--f:other_docs-->0.65B<!--/f--> | <!--f:other_tb-->0.13<!--/f--> TB | <!--f:other_indices-->529<!--/f--> | <!--f:other_share-->30.8<!--/f-->% |
+| **Cluster total** | **<!--f:cluster_docs-->2.10B<!--/f-->** | **<!--f:cluster_tb-->0.54<!--/f--> TB** | <!--f:cluster_indices-->542<!--/f--> | |
 
 **Endpoint telemetry no longer lands in this cluster.** In November 2026 Elastic Defend was
 replaced by CrowdStrike Falcon on every host. Falcon reports to its own cloud console, not to
@@ -67,11 +67,11 @@ the calibration.
 ### Quote the share, not the total
 
 The cluster total is the least useful number on this page. It held 8.7 billion documents
-earlier this year and holds <!--f:cluster_docs-->2.21B<!--/f--> now, and almost none of that
+earlier this year and holds <!--f:cluster_docs-->2.10B<!--/f--> now, and almost none of that
 change is security data: it is endpoint file events leaving, first when their retention was
 cut to 30 days and then when Elastic Defend was retired. **Network telemetry (every Suricata
 alert and every Zeek connection, flow and DNS record, the SOC data proper) is now
-<!--f:sensor_share-->71.1<!--/f-->% of documents**, up from about 12% of storage when endpoint
+<!--f:sensor_share-->69.2<!--/f-->% of documents**, up from about 12% of storage when endpoint
 events dominated.
 
 The lesson from that period still holds. Retention was the single biggest lever on cluster
